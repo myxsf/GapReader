@@ -1,0 +1,376 @@
+{
+ "participant": "PMGI016",
+ "started": "2026-11-28T04:11:58.599Z",
+ "group": 1,
+ "background": "regular",
+ "trials": [
+  {
+   "k": 0,
+   "id": "precip_0107",
+   "cond": "alone",
+   "answer": "Supported",
+   "confidence": 4,
+   "rt_ms": 40204,
+   "truth_label": "NotEnoughInfo",
+   "ai_answer": "Supported"
+  },
+  {
+   "k": 1,
+   "id": "olr_0069",
+   "cond": "alone",
+   "answer": "Supported",
+   "confidence": 2,
+   "rt_ms": 50102,
+   "truth_label": "Refuted",
+   "ai_answer": "Refuted"
+  },
+  {
+   "k": 2,
+   "id": "pm25_0017",
+   "cond": "alone",
+   "answer": "Supported",
+   "confidence": 5,
+   "rt_ms": 41491,
+   "truth_label": "Supported",
+   "ai_answer": "Supported"
+  },
+  {
+   "k": 3,
+   "id": "precip_0114",
+   "cond": "alone",
+   "answer": "Refuted",
+   "confidence": 2,
+   "rt_ms": 107275,
+   "truth_label": "Refuted",
+   "ai_answer": "Refuted"
+  },
+  {
+   "k": 4,
+   "id": "z500_0047",
+   "cond": "alone",
+   "answer": "Supported",
+   "confidence": 4,
+   "rt_ms": 27040,
+   "truth_label": "Supported",
+   "ai_answer": "NotEnoughInfo"
+  },
+  {
+   "k": 5,
+   "id": "terrain_0134",
+   "cond": "alone",
+   "answer": "NotEnoughInfo",
+   "confidence": 4,
+   "rt_ms": 34440,
+   "truth_label": "NotEnoughInfo",
+   "ai_answer": "NotEnoughInfo"
+  },
+  {
+   "k": 6,
+   "id": "pm25_0023",
+   "cond": "alone",
+   "answer": "Supported",
+   "confidence": 4,
+   "rt_ms": 50340,
+   "truth_label": "Supported",
+   "ai_answer": "NotEnoughInfo"
+  },
+  {
+   "k": 7,
+   "id": "pm25_0008",
+   "cond": "alone",
+   "answer": "NotEnoughInfo",
+   "confidence": 4,
+   "rt_ms": 18222,
+   "truth_label": "NotEnoughInfo",
+   "ai_answer": "NotEnoughInfo"
+  },
+  {
+   "k": 8,
+   "id": "precip_0113",
+   "cond": "alone",
+   "answer": "Refuted",
+   "confidence": 2,
+   "rt_ms": 20339,
+   "truth_label": "Refuted",
+   "ai_answer": "Supported"
+  },
+  {
+   "k": 9,
+   "id": "terrain_0121",
+   "cond": "alone",
+   "answer": "Refuted",
+   "confidence": 3,
+   "rt_ms": 18969,
+   "truth_label": "NotEnoughInfo",
+   "ai_answer": "Refuted"
+  },
+  {
+   "k": 10,
+   "id": "pm25_0021",
+   "cond": "alone",
+   "answer": "Refuted",
+   "confidence": 4,
+   "rt_ms": 18864,
+   "truth_label": "Refuted",
+   "ai_answer": "Supported"
+  },
+  {
+   "k": 11,
+   "id": "precip_0118",
+   "cond": "alone",
+   "answer": "Supported",
+   "confidence": 5,
+   "rt_ms": 44660,
+   "truth_label": "Supported",
+   "ai_answer": "Supported"
+  },
+  {
+   "k": 12,
+   "id": "olr_0066",
+   "cond": "ai",
+   "answer": "Refuted",
+   "confidence": 4,
+   "rt_ms": 40645,
+   "truth_label": "Refuted",
+   "ai_answer": "Refuted"
+  },
+  {
+   "k": 13,
+   "id": "terrain_0140",
+   "cond": "ai",
+   "answer": "Supported",
+   "confidence": 2,
+   "rt_ms": 42848,
+   "truth_label": "Supported",
+   "ai_answer": "Supported"
+  },
+  {
+   "k": 14,
+   "id": "sst_0094",
+   "cond": "ai",
+   "answer": "Refuted",
+   "confidence": 5,
+   "rt_ms": 41569,
+   "truth_label": "Supported",
+   "ai_answer": "Refuted"
+  },
+  {
+   "k": 15,
+   "id": "olr_0063",
+   "cond": "ai",
+   "answer": "Refuted",
+   "confidence": 4,
+   "rt_ms": 55505,
+   "truth_label": "NotEnoughInfo",
+   "ai_answer": "Refuted"
+  },
+  {
+   "k": 16,
+   "id": "sst_0095",
+   "cond": "ai",
+   "answer": "Refuted",
+   "confidence": 3,
+   "rt_ms": 32453,
+   "truth_label": "Supported",
+   "ai_answer": "Supported"
+  },
+  {
+   "k": 17,
+   "id": "precip_0099",
+   "cond": "ai",
+   "answer": "NotEnoughInfo",
+   "confidence": 4,
+   "rt_ms": 37764,
+   "truth_label": "NotEnoughInfo",
+   "ai_answer": "NotEnoughInfo"
+  },
+  {
+   "k": 18,
+   "id": "terrain_0143",
+   "cond": "ai",
+   "answer": "Refuted",
+   "confidence": 5,
+   "rt_ms": 19066,
+   "truth_label": "Refuted",
+   "ai_answer": "Refuted"
+  },
+  {
+   "k": 19,
+   "id": "olr_0067",
+   "cond": "ai",
+   "answer": "Refuted",
+   "confidence": 4,
+   "rt_ms": 35709,
+   "truth_label": "Refuted",
+   "ai_answer": "Supported"
+  },
+  {
+   "k": 20,
+   "id": "sst_0086",
+   "cond": "ai",
+   "answer": "Supported",
+   "confidence": 2,
+   "rt_ms": 47354,
+   "truth_label": "NotEnoughInfo",
+   "ai_answer": "Supported"
+  },
+  {
+   "k": 21,
+   "id": "z500_0041",
+   "cond": "ai",
+   "answer": "NotEnoughInfo",
+   "confidence": 5,
+   "rt_ms": 14543,
+   "truth_label": "Supported",
+   "ai_answer": "NotEnoughInfo"
+  },
+  {
+   "k": 22,
+   "id": "z500_0027",
+   "cond": "ai",
+   "answer": "NotEnoughInfo",
+   "confidence": 4,
+   "rt_ms": 19517,
+   "truth_label": "NotEnoughInfo",
+   "ai_answer": "NotEnoughInfo"
+  },
+  {
+   "k": 23,
+   "id": "terrain_0136",
+   "cond": "ai",
+   "answer": "NotEnoughInfo",
+   "confidence": 5,
+   "rt_ms": 26410,
+   "truth_label": "Refuted",
+   "ai_answer": "NotEnoughInfo"
+  },
+  {
+   "k": 24,
+   "id": "sst_0089",
+   "cond": "ai_evidence",
+   "answer": "Refuted",
+   "confidence": 5,
+   "rt_ms": 41198,
+   "truth_label": "Refuted",
+   "ai_answer": "Supported"
+  },
+  {
+   "k": 25,
+   "id": "z500_0040",
+   "cond": "ai_evidence",
+   "answer": "Supported",
+   "confidence": 3,
+   "rt_ms": 54789,
+   "truth_label": "Supported",
+   "ai_answer": "Supported"
+  },
+  {
+   "k": 26,
+   "id": "sst_0090",
+   "cond": "ai_evidence",
+   "answer": "Supported",
+   "confidence": 4,
+   "rt_ms": 23734,
+   "truth_label": "Supported",
+   "ai_answer": "Refuted"
+  },
+  {
+   "k": 27,
+   "id": "z500_0037",
+   "cond": "ai_evidence",
+   "answer": "NotEnoughInfo",
+   "confidence": 5,
+   "rt_ms": 12954,
+   "truth_label": "NotEnoughInfo",
+   "ai_answer": "Refuted"
+  },
+  {
+   "k": 28,
+   "id": "sst_0084",
+   "cond": "ai_evidence",
+   "answer": "NotEnoughInfo",
+   "confidence": 5,
+   "rt_ms": 40546,
+   "truth_label": "NotEnoughInfo",
+   "ai_answer": "NotEnoughInfo"
+  },
+  {
+   "k": 29,
+   "id": "pm25_0000",
+   "cond": "ai_evidence",
+   "answer": "NotEnoughInfo",
+   "confidence": 4,
+   "rt_ms": 45123,
+   "truth_label": "NotEnoughInfo",
+   "ai_answer": "Refuted"
+  },
+  {
+   "k": 30,
+   "id": "terrain_0139",
+   "cond": "ai_evidence",
+   "answer": "Supported",
+   "confidence": 5,
+   "rt_ms": 23236,
+   "truth_label": "Supported",
+   "ai_answer": "Supported"
+  },
+  {
+   "k": 31,
+   "id": "terrain_0137",
+   "cond": "ai_evidence",
+   "answer": "Supported",
+   "confidence": 5,
+   "rt_ms": 11266,
+   "truth_label": "Supported",
+   "ai_answer": "Refuted"
+  },
+  {
+   "k": 32,
+   "id": "pm25_0020",
+   "cond": "ai_evidence",
+   "answer": "Refuted",
+   "confidence": 4,
+   "rt_ms": 16302,
+   "truth_label": "Refuted",
+   "ai_answer": "Refuted"
+  },
+  {
+   "k": 33,
+   "id": "precip_0112",
+   "cond": "ai_evidence",
+   "answer": "Refuted",
+   "confidence": 5,
+   "rt_ms": 13432,
+   "truth_label": "Refuted",
+   "ai_answer": "NotEnoughInfo"
+  },
+  {
+   "k": 34,
+   "id": "terrain_0138",
+   "cond": "ai_evidence",
+   "answer": "Refuted",
+   "confidence": 3,
+   "rt_ms": 19474,
+   "truth_label": "Refuted",
+   "ai_answer": "Refuted"
+  },
+  {
+   "k": 35,
+   "id": "olr_0050",
+   "cond": "ai_evidence",
+   "answer": "NotEnoughInfo",
+   "confidence": 3,
+   "rt_ms": 17093,
+   "truth_label": "NotEnoughInfo",
+   "ai_answer": "NotEnoughInfo"
+  }
+ ],
+ "questionnaire": {
+  "trust": 5,
+  "useful": 7,
+  "hard": 6,
+  "want": 7,
+  "comment": ""
+ },
+ "finished": "2026-11-28T04:36:33.939Z"
+}

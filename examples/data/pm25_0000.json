@@ -1,0 +1,161 @@
+{
+ "domain": "pm25",
+ "kind": "test",
+ "frame": "oct22",
+ "T": 15,
+ "rel": "gt",
+ "a": [
+  79,
+  92
+ ],
+ "b": [
+  89,
+  39
+ ],
+ "truth": true,
+ "threshold_source": "WHO 2021 daily guideline",
+ "legend_source": "HJ 633-2026 Table 3, PM2.5 24-hour breakpoints",
+ "id": "pm25_0000",
+ "coarse": {
+  "image": "pm25_0000_coarse.png",
+  "label": "NotEnoughInfo",
+  "edges": [
+   35.0,
+   60.0,
+   115.0,
+   150.0,
+   250.0
+  ],
+  "origin": [
+   40,
+   40
+  ],
+  "s": 8,
+  "shape": [
+   90,
+   100
+  ],
+  "colours": [
+   [
+    0,
+    228,
+    0
+   ],
+   [
+    255,
+    255,
+    0
+   ],
+   [
+    255,
+    126,
+    0
+   ],
+   [
+    255,
+    0,
+    0
+   ],
+   [
+    153,
+    0,
+    76
+   ],
+   [
+    126,
+    0,
+    35
+   ]
+  ]
+ },
+ "refined": {
+  "image": "pm25_0000_refined.png",
+  "label": "Supported",
+  "edges": [
+   15.0,
+   35.0,
+   60.0,
+   115.0,
+   150.0,
+   250.0
+  ],
+  "origin": [
+   40,
+   40
+  ],
+  "s": 8,
+  "shape": [
+   90,
+   100
+  ],
+  "colours": [
+   [
+    0,
+    114,
+    0
+   ],
+   [
+    0,
+    228,
+    0
+   ],
+   [
+    255,
+    255,
+    0
+   ],
+   [
+    255,
+    126,
+    0
+   ],
+   [
+    255,
+    0,
+    0
+   ],
+   [
+    153,
+    0,
+    76
+   ],
+   [
+    126,
+    0,
+    35
+   ]
+  ]
+ },
+ "requests": [
+  {
+   "style": "explicit",
+   "text": "Do A and B lie in one connected region where PM2.5 is above 15 micrograms per cubic metre?",
+   "quantity": "PM2.5",
+   "units": "ug/m3",
+   "intended": {
+    "claim": "connected",
+    "T": 15.0,
+    "rel": "above"
+   },
+   "recorded_reply": {
+    "model": "Qwen3-VL-32B-Instruct",
+    "reply": "{\"claim\": \"connected\", \"T\": 15, \"rel\": \"above\"}"
+   }
+  },
+  {
+   "style": "named",
+   "text": "Do A and B lie in one connected region where PM2.5 exceeds the WHO 2021 daily air quality guideline?",
+   "quantity": "PM2.5",
+   "units": "ug/m3",
+   "intended": {
+    "claim": "connected",
+    "T": 15.0,
+    "rel": "above"
+   },
+   "recorded_reply": {
+    "model": "Qwen3-VL-32B-Instruct",
+    "reply": "{\"claim\": \"connected\", \"T\": 35, \"rel\": \"above\"}"
+   }
+  }
+ ]
+}

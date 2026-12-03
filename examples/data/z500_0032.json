@@ -1,0 +1,173 @@
+{
+ "domain": "z500",
+ "kind": "test",
+ "frame": "2024-07-29",
+ "T": 5880,
+ "rel": "gt",
+ "a": [
+  12,
+  36
+ ],
+ "b": [
+  10,
+  0
+ ],
+ "truth": false,
+ "threshold_source": "588 dagpm line, western Pacific subtropical high",
+ "legend_source": "common 100 gpm shading",
+ "id": "z500_0032",
+ "coarse": {
+  "image": "z500_0032_coarse.png",
+  "label": "NotEnoughInfo",
+  "edges": [
+   5400.0,
+   5500.0,
+   5600.0,
+   5700.0,
+   5800.0,
+   5900.0
+  ],
+  "origin": [
+   40,
+   40
+  ],
+  "s": 16,
+  "shape": [
+   21,
+   37
+  ],
+  "colours": [
+   [
+    255,
+    244,
+    179
+   ],
+   [
+    254,
+    223,
+    130
+   ],
+   [
+    254,
+    183,
+    82
+   ],
+   [
+    252,
+    140,
+    59
+   ],
+   [
+    248,
+    70,
+    39
+   ],
+   [
+    215,
+    18,
+    31
+   ],
+   [
+    162,
+    0,
+    38
+   ]
+  ]
+ },
+ "refined": {
+  "image": "z500_0032_refined.png",
+  "label": "Refuted",
+  "edges": [
+   5400.0,
+   5500.0,
+   5600.0,
+   5700.0,
+   5800.0,
+   5880.0,
+   5900.0
+  ],
+  "origin": [
+   40,
+   40
+  ],
+  "s": 16,
+  "shape": [
+   21,
+   37
+  ],
+  "colours": [
+   [
+    255,
+    244,
+    179
+   ],
+   [
+    254,
+    223,
+    130
+   ],
+   [
+    254,
+    183,
+    82
+   ],
+   [
+    252,
+    140,
+    59
+   ],
+   [
+    248,
+    70,
+    39
+   ],
+   [
+    232,
+    44,
+    35
+   ],
+   [
+    215,
+    18,
+    31
+   ],
+   [
+    162,
+    0,
+    38
+   ]
+  ]
+ },
+ "requests": [
+  {
+   "style": "explicit",
+   "text": "Do A and B lie in one connected region where the 500 hPa height is above 588 dagpm?",
+   "quantity": "500 hPa geopotential height",
+   "units": "gpm",
+   "intended": {
+    "claim": "connected",
+    "T": 5880.0,
+    "rel": "above"
+   },
+   "recorded_reply": {
+    "model": "Qwen3-VL-32B-Instruct",
+    "reply": "{\"claim\": \"connected\", \"T\": 588, \"rel\": \"above\"}"
+   }
+  },
+  {
+   "style": "named",
+   "text": "Do A and B lie in one connected region where the height is inside the 588 line of the subtropical high?",
+   "quantity": "500 hPa geopotential height",
+   "units": "gpm",
+   "intended": {
+    "claim": "connected",
+    "T": 5880.0,
+    "rel": "above"
+   },
+   "recorded_reply": {
+    "model": "Qwen3-VL-32B-Instruct",
+    "reply": "{\"claim\": \"connected\", \"T\": 588, \"rel\": \"above\"}"
+   }
+  }
+ ]
+}
