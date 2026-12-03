@@ -1,2 +1,6 @@
 * text=auto eol=lf
 *.png binary
+
+# The study page is built by user_study/build_study.py and embeds its maps as base64 images;
+# keep it out of GitHub's language statistics.
+user_study/study.html linguist-generated=true

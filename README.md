@@ -159,3 +159,7 @@ The example images are from the evaluation set. The PM2.5 field is from Y. Dong,
 integrated dataset of PM2.5, elevation, and meteorological variables over China at a 10-km resolution (2000–2023)",
 Science Data Bank, doi:10.57760/sciencedb.35623, drawn with the PM2.5 24-hour classes of HJ 633. The 500 hPa
 geopotential height is from the NCEP–DOE Reanalysis 2, drawn with 100 gpm classes.
+
+## License
+
+The code is released under the [MIT License](LICENSE).
