@@ -5,6 +5,8 @@ Code and data for the paper
 > **Locating Information Gaps and Dividing Human–AI Work in Understanding Scalar Field Visualizations Without Underlying Data**
 > YuXiang Meng, Yu Dong, Lele Wang, Zhe Wang, Yang Gao, Tao Xu, Guihua Shan, and Jun Liu
 
+Repository maintained by [myxsf](https://github.com/myxsf).
+
 Analysts increasingly ask multimodal large language models (MLLMs) to read scalar field visualizations whose underlying
 data they do not have. A colour-mapped image bins values into classes, so each cell may hold any value within its class.
 When a question's threshold falls inside a class, two fields that render to the same image can give opposite answers:
