@@ -1,4 +1,4 @@
-"""GapReader four-stage workflow: query writing, threshold check, decision, and data request (Sec. IV)."""
+"""GapCheck: exact answerability decision, evidence, verification, and witness fields (Sec. IV-B)."""
 
 from collections import deque
 
@@ -101,7 +101,6 @@ def _landmarks(claim):
     return a, b
 
 
-# ------------------------------------------------------------------ decision
 def decide(K, edges, claim):
     """Three-valued answer of the image to a question: 'T' (yes), 'F' (no) or 'U' (open)."""
     rel = claim["rel"]
@@ -220,7 +219,13 @@ ATOM_OF = {"conn": "conn", "closed": "open", "area": "area"}
 
 
 def evidence(K, edges, claim):
-    """Verdict with evidence (an evidence card). The card is plain JSON data and can be checked with verify()."""
+    """Return a JSON-serializable verdict and evidence card verifiable with verify().
+
+    For each monotone atom:
+    - T (yes): a path or connected set of certain cells.
+    - F (no): a closed region of possible cells around A.
+    - U (open): both, one level looser (a possible path/set and a closed certain region).
+    """
     v = decide(K, edges, claim)
     rel = claim["rel"]
     a, b = _landmarks(claim)

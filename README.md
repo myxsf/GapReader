@@ -48,7 +48,7 @@ Python 3.9 or later.
 
 ```
 pip install -e .
-# 跑测试需要额外装 dev 依赖：
+# or, to also install pytest for running the tests：
 pip install -e ".[dev]"
 ```
 

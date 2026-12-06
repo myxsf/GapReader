@@ -1,4 +1,4 @@
-"""Missing-data request protocols: pull, push (minimal evidence), and pull-then-push (Sec. IV-C)."""
+"""Threshold check: flag thresholds the analyst should confirm (Sec. IV-A, Table I)."""
 
 import re
 
@@ -13,7 +13,11 @@ def numbers(text):
 
 
 def flag_reason(T, edges, request_text):
-    """Why the threshold T should be confirmed by the analyst, or None if it need not be."""
+    """Return why T should be confirmed by the analyst, or None.
+
+    Flags T when it equals a legend class edge not stated in the request (also
+    checking 10*T and T/10), or lies more than the legend's span outside the legend.
+    """
     E = sorted(float(e) for e in edges)
     span = E[-1] - E[0]
     stated = any(close(T, v) or close(T, 10 * v) or close(T, v / 10) for v in numbers(request_text))
