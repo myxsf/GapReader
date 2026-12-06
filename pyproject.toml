@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gapreader"
+version = "1.0.0"
+description = "Locating information gaps and dividing human-AI work in reading scalar field visualizations."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.9"
+dependencies = ["numpy>=1.21", "scipy>=1.8", "pillow>=9"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[tool.setuptools.packages.find]
+include = ["gapreader*"]
+
+[tool.ruff]
+line-length = 120

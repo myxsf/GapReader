@@ -1,17 +1,5 @@
-"""GapCheck missing-data request (paper, Sec. IV-C).
+"""Missing-data request protocols: pull, push (minimal evidence), and pull-then-push (Sec. IV-C)."""
 
-Only the data holder can settle an open question. The data provider discloses one bit per queried cell and threshold:
-whether the cell's value lies beyond the threshold. Two ways of obtaining the bits:
-
-    pull   the analyst's side requests the unknown cells on the possible path with the fewest of them and decides
-           again, one path per round (area questions: the unknown cells bordering the known part of A's region)
-    push   the data provider runs GapCheck on its own field and returns, in one round, the minimal evidence: the fewest
-           uncertain cells that settle the answer (a path of cells beyond T, found with Dijkstra, or a separating cut,
-           found as a minimum vertex cut; for area questions a greedy set or the fence around A's region)
-
-settle() is the GapReader protocol: pull one path first, and ask the data provider to push only if the question
-remains open. If every reply is truthful, each exchange ends with the answer of the actual field.
-"""
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -22,11 +10,10 @@ from scipy.sparse.csgraph import breadth_first_order, dijkstra, maximum_flow
 from . import gapcheck as G
 
 N4 = G.N4
-EPS = 1e-7      # cost of entering a cell already known to be in the region (csgraph drops explicit zeros)
-BIG = 1 << 20   # "infinite" capacity in the cut network (larger than any number of cells)
+EPS = 1e-7  # cost of entering a cell already known to be in the region (csgraph drops explicit zeros)
+BIG = 1 << 20  # "infinite" capacity in the cut network (larger than any number of cells)
 
 
-# ------------------------------------------------------------------ the data provider
 class FieldProvider:
     """A data provider that holds the field F. It answers one-bit cell queries and computes minimal evidence on its
     own field; nothing else leaves it. `disclosed` counts the bits it has released."""
@@ -57,24 +44,24 @@ class FieldProvider:
 @dataclass
 class Exchange:
     """Outcome of a data request for one question."""
-    verdict: str                      # 'Supported' or 'Refuted' once settled
-    cells: list = field(default_factory=list)   # (T, cell, bit) disclosed by the provider
+
+    verdict: str  # 'Supported' or 'Refuted' once settled
+    cells: list = field(default_factory=list)  # (T, cell, bit) disclosed by the provider
     rounds: int = 0
-    searched: bool = False            # the provider searched for minimal evidence
-    route: str = ''                   # 'pull', 'push' or 'pull+push'
-    evidence: dict = None             # GapCheck's evidence on the refined knowledge (connected and closed questions)
+    searched: bool = False  # the provider searched for minimal evidence
+    route: str = ""  # 'pull', 'push' or 'pull+push'
+    evidence: dict = None  # GapCheck's evidence on the refined knowledge (connected and closed questions)
 
     @property
     def n_cells(self):
         return len(self.cells)
 
 
-# ------------------------------------------------------------------ graph search
 def _pairs(idx, dr, dc):
     H, W = idx.shape
     r0, r1, c0, c1 = max(0, -dr), H - max(0, dr), max(0, -dc), W - max(0, dc)
     U = idx[r0:r1, c0:c1]
-    V = idx[r0 + dr:r1 + dr, c0 + dc:c1 + dc]
+    V = idx[r0 + dr : r1 + dr, c0 + dc : c1 + dc]
     m = (U >= 0) & (V >= 0)
     return U[m], V[m]
 
@@ -107,7 +94,7 @@ def best_path(S, cost, a, goal):
 def goal_of(kind, shape, b):
     """Goal cells of a path: b (conn) or the map border (open)."""
     g = np.zeros(shape, bool)
-    if kind == 'conn':
+    if kind == "conn":
         g[b] = True
     else:
         g[0, :] = g[-1, :] = g[:, 0] = g[:, -1] = True
@@ -127,10 +114,10 @@ def _cut_network(P, cuttable, a, kind, b):
         cols.append(2 * V)
         data.append(np.full(len(U), BIG))
     N = 2 * n + 1
-    if kind == 'conn':
+    if kind == "conn":
         sink = 2 * int(idx[b]) + 1
     else:
-        e = idx[goal_of('open', P.shape, None) & P]
+        e = idx[goal_of("open", P.shape, None) & P]
         rows.append(2 * e + 1)
         cols.append(np.full(len(e), 2 * n))
         data.append(np.full(len(e), BIG))
@@ -143,13 +130,13 @@ def _cut_network(P, cuttable, a, kind, b):
 def min_cut(P, cuttable, a, kind, b):
     """Fewest cuttable cells whose removal from P separates a from b (conn) or from the map border (open)."""
     A, source, sink, _ = _cut_network(P, cuttable, a, kind, b)
-    return int(maximum_flow(A, source, sink, method='dinic').flow_value)
+    return int(maximum_flow(A, source, sink, method="dinic").flow_value)
 
 
 def min_cut_cells(P, cuttable, a, kind, b):
     """The cells of a minimum cut (see min_cut): saturated cell edges between the source side and the sink side."""
     A, source, sink, idx = _cut_network(P, cuttable, a, kind, b)
-    res = maximum_flow(A, source, sink, method='dinic')
+    res = maximum_flow(A, source, sink, method="dinic")
     R = (A - res.flow).tocsr()
     R.data[R.data < 0] = 0
     R.eliminate_zeros()
@@ -157,24 +144,23 @@ def min_cut_cells(P, cuttable, a, kind, b):
     reach[breadth_first_order(R, source, directed=True, return_predecessors=False)] = True
     cells = np.argwhere(P)
     cut = [tuple(map(int, cells[i])) for i in range(len(cells)) if reach[2 * i] and not reach[2 * i + 1]]
-    assert len(cut) == res.flow_value, 'cut does not match the flow value'
+    assert len(cut) == res.flow_value, "cut does not match the flow value"
     return cut
 
 
-# ------------------------------------------------------------------ connected and closed questions
 def _setup(K, edges, claim):
-    if claim['kind'] not in ('conn', 'closed'):
-        raise ValueError('pull/push for connected and closed questions; use area_* or merge_* for the others')
-    kind = 'conn' if claim['kind'] == 'conn' else 'open'
+    if claim["kind"] not in ("conn", "closed"):
+        raise ValueError("pull/push for connected and closed questions; use area_* or merge_* for the others")
+    kind = "conn" if claim["kind"] == "conn" else "open"
     a, b = G._landmarks(claim)
-    _, _, C, P = G.bounds(K, edges, claim['T'], claim['rel'])
+    _, _, C, P = G.bounds(K, edges, claim["T"], claim["rel"])
     return kind, a, b, C, P
 
 
 def _answer(claim, atom_value):
     """Verdict of the question from the value of its atom (closed questions negate 'open')."""
-    v = 'T' if atom_value else 'F'
-    return G.VERDICT[G.tv_not(v) if claim['kind'] == 'closed' else v]
+    v = "T" if atom_value else "F"
+    return G.VERDICT[G.tv_not(v) if claim["kind"] == "closed" else v]
 
 
 def _status(kind, Ck, Pk, a, b):
@@ -199,14 +185,14 @@ def minimal_evidence(kind, C, P, M, a, b):
     U = P & ~C
     if G.atom(kind, M | C, a, b):
         path = best_path(M | C, np.where(U, 1.0, EPS), a, goal_of(kind, C.shape, b))
-        return 'path', [q for q in path if U[q]]
-    return 'cut', min_cut_cells(P, U & ~M, a, kind, b)
+        return "path", [q for q in path if U[q]]
+    return "cut", min_cut_cells(P, U & ~M, a, kind, b)
 
 
 def _finish(ex, claim, kind, Ck, Pk, a, b):
     v = _status(kind, Ck, Pk, a, b)
-    assert v != 'U', 'question still open'
-    ex.verdict = _answer(claim, v == 'T')
+    assert v != "U", "question still open"
+    ex.verdict = _answer(claim, v == "T")
     ex.evidence = dict(value=v, **G.atom_evidence(kind, Ck, Pk, v, a, b))
     return ex
 
@@ -215,19 +201,19 @@ def pull(K, edges, claim, provider, max_rounds=None):
     """Pull one path per round until GapCheck decides (or max_rounds is reached: verdict 'NotEnoughInfo')."""
     kind, a, b, C, P = _setup(K, edges, claim)
     Ck, Pk = C.copy(), P.copy()
-    ex = Exchange(verdict='NotEnoughInfo', route='pull')
-    while _status(kind, Ck, Pk, a, b) == 'U':
+    ex = Exchange(verdict="NotEnoughInfo", route="pull")
+    while _status(kind, Ck, Pk, a, b) == "U":
         if max_rounds is not None and ex.rounds >= max_rounds:
             return ex
-        _disclose(ex, provider, pull_path(kind, Ck, Pk, a, b), claim['T'], claim['rel'], Ck, Pk)
+        _disclose(ex, provider, pull_path(kind, Ck, Pk, a, b), claim["T"], claim["rel"], Ck, Pk)
         ex.rounds += 1
     return _finish(ex, claim, kind, Ck, Pk, a, b)
 
 
 def _push_into(ex, provider, claim, kind, Ck, Pk, a, b):
-    M = provider.region(claim['T'], claim['rel']) & Pk
+    M = provider.region(claim["T"], claim["rel"]) & Pk
     _, cells = minimal_evidence(kind, Ck, Pk, M, a, b)
-    _disclose(ex, provider, cells, claim['T'], claim['rel'], Ck, Pk)
+    _disclose(ex, provider, cells, claim["T"], claim["rel"], Ck, Pk)
     ex.rounds += 1
     ex.searched = True
 
@@ -236,8 +222,8 @@ def push(K, edges, claim, provider):
     """The data provider computes and returns the minimal evidence in one round."""
     kind, a, b, C, P = _setup(K, edges, claim)
     Ck, Pk = C.copy(), P.copy()
-    ex = Exchange(verdict='NotEnoughInfo', route='push')
-    if _status(kind, Ck, Pk, a, b) == 'U':
+    ex = Exchange(verdict="NotEnoughInfo", route="push")
+    if _status(kind, Ck, Pk, a, b) == "U":
         _push_into(ex, provider, claim, kind, Ck, Pk, a, b)
     return _finish(ex, claim, kind, Ck, Pk, a, b)
 
@@ -247,36 +233,35 @@ def settle(K, edges, claim, provider):
     evidence for the remaining unknown cells. At most two rounds; the provider searches only in the second."""
     kind, a, b, C, P = _setup(K, edges, claim)
     Ck, Pk = C.copy(), P.copy()
-    ex = Exchange(verdict='NotEnoughInfo', route='pull')
-    if _status(kind, Ck, Pk, a, b) == 'U':
-        _disclose(ex, provider, pull_path(kind, Ck, Pk, a, b), claim['T'], claim['rel'], Ck, Pk)
+    ex = Exchange(verdict="NotEnoughInfo", route="pull")
+    if _status(kind, Ck, Pk, a, b) == "U":
+        _disclose(ex, provider, pull_path(kind, Ck, Pk, a, b), claim["T"], claim["rel"], Ck, Pk)
         ex.rounds += 1
-        if _status(kind, Ck, Pk, a, b) == 'U':
+        if _status(kind, Ck, Pk, a, b) == "U":
             _push_into(ex, provider, claim, kind, Ck, Pk, a, b)
-            ex.route = 'pull+push'
+            ex.route = "pull+push"
     return _finish(ex, claim, kind, Ck, Pk, a, b)
 
 
 def release_classes(K, edges, claim):
     """Cells disclosed if the provider released the uncertain classes instead (every possible but not certain cell)."""
-    _, _, C, P = G.bounds(K, edges, claim['T'], claim['rel'])
+    _, _, C, P = G.bounds(K, edges, claim["T"], claim["rel"])
     return int((P & ~C).sum())
 
 
-# ------------------------------------------------------------------ area questions
 def area_pull(K, edges, claim, provider):
     """Ring by ring: each round asks every unknown cell bordering the known part of A's region (A itself first).
     Returns (verdict, cells disclosed, rounds)."""
-    T, rel, a, s = claim['T'], claim['rel'], tuple(claim['a']), claim['s']
+    T, rel, a, s = claim["T"], claim["rel"], tuple(claim["a"]), claim["s"]
     _, _, C, P = G.bounds(K, edges, T, rel)
     M = provider.region(T, rel) & P
     Ck, Pk = C.copy(), P.copy()
     bits = rounds = 0
     while True:
-        if G.atom('area', Ck, a, s=s):
-            return 'Supported', bits, rounds
-        if not G.atom('area', Pk, a, s=s):
-            return 'Refuted', bits, rounds
+        if G.atom("area", Ck, a, s=s):
+            return "Supported", bits, rounds
+        if not G.atom("area", Pk, a, s=s):
+            return "Refuted", bits, rounds
         U = Pk & ~Ck
         if not Ck[a]:
             ask = np.zeros_like(U)
@@ -293,11 +278,11 @@ def area_push(K, edges, claim, provider):
     """Evidence computed by the provider, one round. Yes: the s cells of the region nearest to A, counting uncertain
     cells as cost 1 (greedy, an upper bound on the minimum). No: the fence, the uncertain cells that border A's actual
     region from outside. Returns (verdict, cells disclosed)."""
-    T, rel, a, s = claim['T'], claim['rel'], tuple(claim['a']), claim['s']
+    T, rel, a, s = claim["T"], claim["rel"], tuple(claim["a"]), claim["s"]
     _, _, C, P = G.bounds(K, edges, T, rel)
     M = provider.region(T, rel) & P
     U = P & ~C
-    if G.atom('area', M | C, a, s=s):
+    if G.atom("area", M | C, a, s=s):
         S = M | C
         idx = -np.ones(S.shape, np.int64)
         n = int(S.sum())
@@ -308,25 +293,25 @@ def area_push(K, edges, claim, provider):
         Vs = np.concatenate(Vs)
         A = csr_matrix((cv[Vs], (Us, Vs)), shape=(n, n))
         dist = dijkstra(A, directed=True, indices=int(idx[a]))
-        order = np.argsort(dist, kind='stable')[:s]
+        order = np.argsort(dist, kind="stable")[:s]
         cells = np.argwhere(S)[order]
-        return 'Supported', int(U[a]) + int(sum(U[tuple(c)] for c in cells if tuple(c) != a))
+        return "Supported", int(U[a]) + int(sum(U[tuple(c)] for c in cells if tuple(c) != a))
     R = G.component(M | C, a)
     if not R.any():
-        return 'Refuted', 1  # A itself is uncertain and lies outside the region
-    return 'Refuted', int((ndi.binary_dilation(R, G.S4) & ~R & U).sum())
+        return "Refuted", 1  # A itself is uncertain and lies outside the region
+    return "Refuted", int((ndi.binary_dilation(R, G.S4) & ~R & U).sum())
 
 
-# ------------------------------------------------------------------ merge-level questions
 def _merge_atoms(K, edges, claim, provider):
-    rel, a, b = claim['rel'], tuple(claim['a']), tuple(claim['b'])
-    Tw, Tn = G.wide_narrow(*claim['T'], rel)
+    rel, a, b = claim["rel"], tuple(claim["a"]), tuple(claim["b"])
+    Tw, Tn = G.wide_narrow(*claim["T"], rel)
     atoms = {}
-    for key, T in (('w', Tw), ('n', Tn)):
+    for key, T in (("w", Tw), ("n", Tn)):
         _, _, C, P = G.bounds(K, edges, T, rel)
         M = provider.region(T, rel) & P
-        atoms[key] = dict(T=T, C=C, P=P, M=M, U=P & ~C, tv=G.tv_atom('conn', C, P, a=a, b=b),
-                          true=G.atom('conn', M | C, a, b))
+        atoms[key] = dict(
+            T=T, C=C, P=P, M=M, U=P & ~C, tv=G.tv_atom("conn", C, P, a=a, b=b), true=G.atom("conn", M | C, a, b)
+        )
     return atoms, a, b
 
 
@@ -338,21 +323,21 @@ def merge_push(K, edges, claim, provider):
 
     def cost(key, want_true):
         x = atoms[key]
-        if x['tv'] != 'U':
+        if x["tv"] != "U":
             return 0
         if want_true:
-            path = best_path(x['M'] | x['C'], np.where(x['U'], 1.0, EPS), a, goal_of('conn', x['C'].shape, b))
-            return int(sum(x['U'][q] for q in path))
-        return int(min_cut(x['P'], x['U'] & ~x['M'], a, 'conn', b))
+            path = best_path(x["M"] | x["C"], np.where(x["U"], 1.0, EPS), a, goal_of("conn", x["C"].shape, b))
+            return int(sum(x["U"][q] for q in path))
+        return int(min_cut(x["P"], x["U"] & ~x["M"], a, "conn", b))
 
-    if atoms['w']['true'] and not atoms['n']['true']:
-        return 'Supported', cost('w', True) + cost('n', False)
+    if atoms["w"]["true"] and not atoms["n"]["true"]:
+        return "Supported", cost("w", True) + cost("n", False)
     cand = []
-    if not atoms['w']['true'] and atoms['w']['tv'] == 'U':
-        cand.append(cost('w', False))
-    if atoms['n']['true'] and atoms['n']['tv'] == 'U':
-        cand.append(cost('n', True))
-    return 'Refuted', min(cand)
+    if not atoms["w"]["true"] and atoms["w"]["tv"] == "U":
+        cand.append(cost("w", False))
+    if atoms["n"]["true"] and atoms["n"]["tv"] == "U":
+        cand.append(cost("n", True))
+    return "Refuted", min(cand)
 
 
 def merge_pull(K, edges, claim, provider):
@@ -360,20 +345,20 @@ def merge_pull(K, edges, claim, provider):
     Returns (verdict, cells disclosed, rounds)."""
     atoms, a, b = _merge_atoms(K, edges, claim, provider)
     bits = rounds = 0
-    for key in ('w', 'n'):
+    for key in ("w", "n"):
         x = atoms[key]
-        if x['tv'] == 'U':
-            Ck, Pk = x['C'].copy(), x['P'].copy()
-            while _status('conn', Ck, Pk, a, b) == 'U':
-                ask = pull_path('conn', Ck, Pk, a, b)
+        if x["tv"] == "U":
+            Ck, Pk = x["C"].copy(), x["P"].copy()
+            while _status("conn", Ck, Pk, a, b) == "U":
+                ask = pull_path("conn", Ck, Pk, a, b)
                 for q in ask:
-                    Ck[q] = Pk[q] = x['M'][q]
+                    Ck[q] = Pk[q] = x["M"][q]
                 bits += len(ask)
                 rounds += 1
-            v = _status('conn', Ck, Pk, a, b) == 'T'
+            v = _status("conn", Ck, Pk, a, b) == "T"
         else:
-            v = x['tv'] == 'T'
-        if key == 'w' and not v:
-            return 'Refuted', bits, rounds
-        if key == 'n':
-            return ('Refuted' if v else 'Supported'), bits, rounds
+            v = x["tv"] == "T"
+        if key == "w" and not v:
+            return "Refuted", bits, rounds
+        if key == "n":
+            return ("Refuted" if v else "Supported"), bits, rounds

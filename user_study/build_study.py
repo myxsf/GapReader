@@ -1,23 +1,31 @@
 """Builds study.html: a self-contained page (images embedded) for the human-AI map-reading study.
 Participants open the file in a browser, read the consent note, answer 36 questions in three blocks of 12 (alone, with the AI
 answer, with the AI answer and the checker's evidence), fill in a short questionnaire, and download a JSON file of their
-answers to send back. The organiser assigns the group (1-3) so that the Latin square stays balanced (or uses ?g=1 in the URL).
+answers to send back. The organizer assigns the group (1-3) so that the Latin square stays balanced (or uses ?g=1 in the URL).
 usage: python build_study.py   ->  study.html
 """
+
 import json
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-S = json.loads((HERE / 'stimuli.json').read_text(encoding='utf-8'))
-DOM = {'pm25': ('PM2.5 浓度', 'µg/m³'), 'precip': ('日降水量', 'mm/天'), 'sst': ('海表温度', '°C'), 'terrain': ('海拔', 'm'),
-       'z500': ('500 hPa 位势高度', 'gpm'), 'olr': ('射出长波辐射', 'W/m²')}
-for s in S['stimuli']:
-    q, u = DOM[s['domain']]; rel = '高于' if s['rel'] == 'gt' else '低于或等于'
-    s['question'] = f'A 和 B 是否位于同一片「{q}{rel} {s["T"]:g} {u}」的连通区域内？'
-    s.pop('prompt', None)
+S = json.loads((HERE / "stimuli.json").read_text(encoding="utf-8"))
+DOM = {
+    "pm25": ("PM2.5 浓度", "µg/m³"),
+    "precip": ("日降水量", "mm/天"),
+    "sst": ("海表温度", "°C"),
+    "terrain": ("海拔", "m"),
+    "z500": ("500 hPa 位势高度", "gpm"),
+    "olr": ("射出长波辐射", "W/m²"),
+}
+for s in S["stimuli"]:
+    q, u = DOM[s["domain"]]
+    rel = "高于" if s["rel"] == "gt" else "低于或等于"
+    s["question"] = f"A 和 B 是否位于同一片「{q}{rel} {s['T']:g} {u}」的连通区域内？"
+    s.pop("prompt", None)
 data = json.dumps(S, ensure_ascii=False)
 
-HTML = r'''<!doctype html>
+HTML = r"""<!doctype html>
 <html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>科学地图读图研究</title>
 <style>
@@ -140,6 +148,6 @@ function done() {
     a.href = URL.createObjectURL(new Blob([txt], {type: 'application/json'})); a.download = name; a.click(); };
 }
 intro();
-</script></body></html>'''
-(HERE / 'study.html').write_text(HTML.replace('__DATA__', data), encoding='utf-8')
-print('study.html', round(len(HTML.replace('__DATA__', data)) / 1e6, 2), 'MB')
+</script></body></html>"""
+(HERE / "study.html").write_text(HTML.replace("__DATA__", data), encoding="utf-8")
+print("study.html", round(len(HTML.replace("__DATA__", data)) / 1e6, 2), "MB")

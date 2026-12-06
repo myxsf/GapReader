@@ -10,7 +10,7 @@ Repository maintained by [myxsf](https://github.com/myxsf).
 Analysts increasingly ask multimodal large language models (MLLMs) to read scalar field visualizations whose underlying
 data they do not have. A colour-mapped image bins values into classes, so each cell may hold any value within its class.
 When a question's threshold falls inside a class, two fields that render to the same image can give opposite answers:
-the image has an *information gap*, and no reader, human or model, can close it.
+the image has an _information gap_, and no reader, human or model, can close it.
 
 - **GapReader** is a human–AI framework that divides the work of answering such questions. The MLLM only writes a
   structured query, the analyst confirms flagged thresholds, GapCheck decides, and the data provider discloses only the
@@ -29,37 +29,39 @@ the image has an *information gap*, and no reader, human or model, can close it.
 
 ## Repository layout
 
-| Path | Paper | Content |
-|---|---|---|
-| [`gapreader/framework.py`](gapreader/framework.py) | Sec. IV, Fig. 2 | `GapReader`: the four stages |
-| [`gapreader/query.py`](gapreader/query.py) | Sec. IV-A | Stage 1: query-writing prompt for the MLLM and parsing of its reply |
-| [`gapreader/threshold.py`](gapreader/threshold.py) | Sec. IV-A, Table I | Stage 2: GapCheck's threshold flag |
-| [`gapreader/gapcheck.py`](gapreader/gapcheck.py) | Sec. IV-B, Fig. 3 | Stage 3: certain and possible cells, the decision rule, evidence, verification, witness fields |
-| [`gapreader/datarequest.py`](gapreader/datarequest.py) | Sec. IV-C, Fig. 5, Table II | Stage 4: pull, push (minimal evidence) and GapReader's pull-then-push protocol |
-| [`gapreader/image.py`](gapreader/image.py) | | Decoding a published image into its class grid |
-| [`gapreader/llm.py`](gapreader/llm.py) | | Client for OpenAI-compatible chat endpoints |
-| [`examples/`](examples/) | Figs. 1–2 | Two published images from the evaluation, with their refined images and recorded model replies |
-| [`tests/`](tests/) | Sec. IV-B | Exhaustive check of the decision rule on small maps; data-request and parsing tests |
-| [`user_study/`](user_study/) | Sec. V-E | Pilot user study: materials, anonymized responses, analysis and report |
+| Path                                                   | Paper                       | Content                                                                                        |
+| ------------------------------------------------------ | --------------------------- | ---------------------------------------------------------------------------------------------- |
+| [`gapreader/framework.py`](gapreader/framework.py)     | Sec. IV, Fig. 2             | `GapReader`: the four stages                                                                   |
+| [`gapreader/query.py`](gapreader/query.py)             | Sec. IV-A                   | Stage 1: query-writing prompt for the MLLM and parsing of its reply                            |
+| [`gapreader/threshold.py`](gapreader/threshold.py)     | Sec. IV-A, Table I          | Stage 2: GapCheck's threshold flag                                                             |
+| [`gapreader/gapcheck.py`](gapreader/gapcheck.py)       | Sec. IV-B, Fig. 3           | Stage 3: certain and possible cells, the decision rule, evidence, verification, witness fields |
+| [`gapreader/datarequest.py`](gapreader/datarequest.py) | Sec. IV-C, Fig. 5, Table II | Stage 4: pull, push (minimal evidence) and GapReader's pull-then-push protocol                 |
+| [`gapreader/image.py`](gapreader/image.py)             |                             | Decoding a published image into its class grid                                                 |
+| [`gapreader/llm.py`](gapreader/llm.py)                 |                             | Client for OpenAI-compatible chat endpoints                                                    |
+| [`examples/`](examples/)                               | Figs. 1–2                   | Two published images from the evaluation, with their refined images and recorded model replies |
+| [`tests/`](tests/)                                     | Sec. IV-B                   | Exhaustive check of the decision rule on small maps; data-request and parsing tests            |
+| [`user_study/`](user_study/)                           | Sec. V-E                    | Pilot user study: materials, anonymized responses, analysis and report                         |
 
 ## Installation
 
 Python 3.9 or later.
 
 ```
-pip install -r requirements.txt
+pip install -e .
+# 跑测试需要额外装 dev 依赖：
+pip install -e ".[dev]"
 ```
 
 ## Quick start
 
 GapCheck works on the class grid of a published image and the legend's class edges. A question is a dict:
 
-| Kind | Question | Dict |
-|---|---|---|
-| point | is the marked cell beyond T? | a connected question with `a == b` |
-| connected | do A and B lie in one edge-connected part of the region? | `dict(kind='conn', rel='gt', T=15, a=(r, c), b=(r, c))` |
-| closed | does the part around A stay off the map border? | `dict(kind='closed', rel='gt', T=15, a=(r, c))` |
-| area | does the part around A have at least s cells? | `dict(kind='area', rel='gt', T=15, a=(r, c), s=100)` |
+| Kind        | Question                                                                   | Dict                                                             |
+| ----------- | -------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| point       | is the marked cell beyond T?                                               | a connected question with `a == b`                               |
+| connected   | do A and B lie in one edge-connected part of the region?                   | `dict(kind='conn', rel='gt', T=15, a=(r, c), b=(r, c))`          |
+| closed      | does the part around A stay off the map border?                            | `dict(kind='closed', rel='gt', T=15, a=(r, c))`                  |
+| area        | does the part around A have at least s cells?                              | `dict(kind='area', rel='gt', T=15, a=(r, c), s=100)`             |
 | merge level | are A and B joined at the lower threshold but separated at the higher one? | `dict(kind='merge', rel='gt', T=(28, 28.5), a=(r, c), b=(r, c))` |
 
 `rel='gt'` asks about the region above T, `rel='le'` about the region at or below T.
